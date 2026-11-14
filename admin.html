@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Quản lý User</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 flex">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-gray-900 text-white h-screen p-4">
+        <h2 class="text-xl font-bold mb-6">ADMIN SERVER</h2>
+        <ul>
+            <li class="mb-2"><a href="#" class="block p-2 bg-gray-800 rounded">Quản lý User</a></li>
+            <li class="mb-2"><a href="login.html" class="block p-2 text-red-400">Đăng xuất</a></li>
+        </ul>
+    </aside>
+
+    <!-- Content -->
+    <main class="flex-1 p-8">
+        <div class="flex justify-between mb-6">
+            <h1 class="text-2xl font-bold">Danh sách Người dùng</h1>
+            <button class="bg-blue-600 text-white px-4 py-2 rounded">+ Thêm User</button>
+        </div>
+
+        <table class="w-full bg-white shadow rounded overflow-hidden">
+            <thead class="bg-gray-200">
+                <tr>
+                    <th class="p-3 text-left">ID</th>
+                    <th class="p-3 text-left">Tên đăng nhập</th>
+                    <th class="p-3 text-left">Quyền (Role)</th>
+                    <th class="p-3 text-left">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="userTable">
+                <!-- Dữ liệu tĩnh mồi -->
+                <tr class="border-b"><td class="p-3">1</td><td class="p-3">admin_01</td><td class="p-3">Admin</td><td class="p-3 text-blue-500 cursor-pointer">Sửa | Xóa</td></tr>
+                <tr class="border-b"><td class="p-3">2</td><td class="p-3">nhanvien_kho</td><td class="p-3">Thủ Kho</td><td class="p-3 text-blue-500 cursor-pointer">Sửa | Xóa</td></tr>
+                <tr class="border-b"><td class="p-3">3</td><td class="p-3">nhanvien_banhang</td><td class="p-3">Bán Hàng</td><td class="p-3 text-blue-500 cursor-pointer">Sửa | Xóa</td></tr>
+            </tbody>
+        </table>
+    </main>
+    <script src="js/admin.js"></script>
+</body>
+</html>

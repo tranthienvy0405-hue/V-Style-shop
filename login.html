@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập | V-Style</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+    <div class="bg-white p-8 rounded shadow-md w-96">
+        <h2 class="text-2xl font-bold mb-6 text-center">Đăng nhập Hệ thống</h2>
+        <input type="text" id="username" placeholder="Tên đăng nhập (admin / staff)" class="w-full border p-2 mb-4 rounded">
+        <input type="password" id="password" placeholder="Mật khẩu (123)" class="w-full border p-2 mb-6 rounded">
+        <button onclick="handleLogin()" class="w-full bg-black text-white py-2 rounded">Đăng nhập</button>
+        <p class="text-sm text-gray-500 mt-4 text-center">Mẹo: Nhập "admin" để vào trang Admin, "staff" để vào trang Nhân viên.</p>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        function handleLogin() {
+            const user = document.getElementById('username').value;
+            // Điều hướng tĩnh
+            if(user === 'admin') window.location.href = 'admin.html';
+            else if(user === 'staff') window.location.href = 'staff.html';
+            else alert('Sai tài khoản!');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V-Style | Cửa hàng thời trang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- Header -->
+    <header class="bg-white shadow-sm p-4 flex justify-between items-center">
+        <h1 class="text-2xl font-bold italic text-gray-900">V-Style</h1>
+        <nav class="space-x-4">
+            <a href="index.html" class="text-gray-600 hover:text-black">Cửa hàng</a>
+            <a href="login.html" class="bg-black text-white px-4 py-2 rounded">Đăng nhập</a>
+        </nav>
+    </header>
+
+    <!-- Bộ lọc & Tìm kiếm -->
+    <div class="max-w-6xl mx-auto p-4 flex gap-4 mt-4">
+        <input type="text" id="searchInput" placeholder="Tìm tên sản phẩm..." class="border p-2 rounded w-1/3">
+        <select id="priceFilter" class="border p-2 rounded">
+            <option value="all">Mọi mức giá</option>
+            <option value="low">Dưới 300.000đ</option>
+            <option value="high">Trên 300.000đ</option>
+        </select>
+        <button onclick="filterProducts()" class="bg-gray-200 px-4 py-2 rounded">Lọc</button>
+    </div>
+
+    <!-- Danh sách sản phẩm -->
+    <main class="max-w-6xl mx-auto p-4 grid grid-cols-1 md:grid-cols-4 gap-6" id="productList">
+        <!-- Render bằng JS -->
+    </main>
+
+    <script>
+        // Dữ liệu mô phỏng (Mock Data)
+        const products = [
+            { id: 1, name: "Áo Thun Cổ Tròn Basic", price: 250000, img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500" },
+            { id: 2, name: "Quần Jean Ống Suông", price: 450000, img: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=500" },
+            { id: 3, name: "Áo Sơ Mi Nam Tay Dài", price: 350000, img: "https://images.unsplash.com/photo-1596755094514-f87e32f85e2c?w=500" },
+            { id: 4, name: "Áo Khoác Bomber", price: 550000, img: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=500" }
+        ];
+
+        function renderProducts(data) {
+            const list = document.getElementById('productList');
+            list.innerHTML = data.map(p => `
+                <div class="bg-white p-4 rounded shadow">
+                    <img src="${p.img}" alt="${p.name}" class="w-full h-48 object-cover rounded mb-4">
+                    <h3 class="font-semibold">${p.name}</h3>
+                    <p class="text-red-500 font-bold">${p.price.toLocaleString()}đ</p>
+                    <button class="w-full mt-2 bg-black text-white py-2 rounded hover:bg-gray-800">Thêm vào giỏ</button>
+                </div>
+            `).join('');
+        }
+
+        function filterProducts() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const price = document.getElementById('priceFilter').value;
+            
+            let filtered = products.filter(p => p.name.toLowerCase().includes(search));
+            if (price === 'low') filtered = filtered.filter(p => p.price < 300000);
+            if (price === 'high') filtered = filtered.filter(p => p.price >= 300000);
+            
+            renderProducts(filtered);
+        }
+
+        renderProducts(products); // Khởi tạo lần đầu
+    </script>
+</body>
+</html>
