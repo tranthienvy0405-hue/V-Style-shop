@@ -2,48 +2,323 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Nhân viên - Quản lý Đơn hàng</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhân viên Bán hàng | V-Style</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='Georgia,serif' font-style='italic' font-weight='bold' font-size='36'%3EV%3C/text%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="Front-end/css/style.css">
 </head>
-<body class="bg-gray-50 flex">
-    <!-- Sidebar Staff -->
-    <aside class="w-64 bg-blue-800 text-white h-screen p-4">
-        <h2 class="text-xl font-bold mb-6">NHÂN VIÊN</h2>
-        <ul>
-            <li class="mb-2"><a href="#" class="block p-2 bg-blue-700 rounded">Duyệt Đơn Hàng</a></li>
-            <li class="mb-2"><a href="#" class="block p-2 hover:bg-blue-700 rounded">Quản lý Sản phẩm</a></li>
-            <li class="mb-2"><a href="login.html" class="block p-2 text-red-300">Đăng xuất</a></li>
-        </ul>
+<body class="bg-gray-100 min-h-screen flex flex-col md:flex-row">
+    <!-- Sidebar Staff (A4) -->
+    <aside class="w-full md:w-64 bg-blue-900 text-white p-5 flex flex-col justify-between shrink-0 no-print">
+        <div>
+            <h2 class="text-xl font-bold tracking-wide mb-1">NHÂN VIÊN</h2>
+            <p class="text-xs text-blue-200 mb-6">Phân hệ Bán hàng (Phần A4)</p>
+            <ul class="space-y-1.5 text-sm">
+                <li>
+                    <button type="button" id="nav-orders" onclick="switchStaffTab('orders')" class="w-full text-left block p-2.5 bg-blue-700 rounded-lg font-semibold">
+                        Duyệt & Hủy Đơn Hàng
+                    </button>
+                </li>
+                <li>
+                    <button type="button" id="nav-invoices" onclick="switchStaffTab('invoices')" class="w-full text-left block p-2.5 hover:bg-blue-700/70 rounded-lg text-blue-100">
+                        Hóa Đơn Bán Hàng
+                    </button>
+                </li>
+                <li>
+                    <button type="button" id="nav-reports" onclick="switchStaffTab('reports')" class="w-full text-left block p-2.5 hover:bg-blue-700/70 rounded-lg text-blue-100">
+                        Thống Kê & Báo Cáo
+                    </button>
+                </li>
+                <li>
+                    <button type="button" id="nav-products" onclick="switchStaffTab('products')" class="w-full text-left block p-2.5 hover:bg-blue-700/70 rounded-lg text-blue-100">
+                        Quản Lý Sản Phẩm
+                    </button>
+                </li>
+                <li class="pt-2">
+                    <a href="index.html" class="block p-2.5 hover:bg-blue-700/70 rounded-lg text-blue-200">
+                        Xem Trang Cửa Hàng
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="pt-6 border-t border-blue-800 mt-6 space-y-2">
+            <p id="currentUserBadge" class="text-xs text-blue-200 break-words"></p>
+            <a href="login.html" data-logout="true" class="block p-2 text-sm text-red-300 hover:bg-blue-800 rounded-lg font-medium">
+                Đăng xuất
+            </a>
+        </div>
     </aside>
 
-    <!-- Content -->
-    <main class="flex-1 p-8">
-        <h1 class="text-2xl font-bold mb-6">Danh sách Đơn hàng chờ duyệt</h1>
-        <div class="grid grid-cols-1 gap-4" id="orderList">
-            <!-- Dữ liệu tĩnh mồi -->
-            <div class="bg-white p-4 shadow rounded flex justify-between items-center border-l-4 border-yellow-400">
-                <div>
-                    <h3 class="font-bold">Mã Đơn: DH-001</h3>
-                    <p class="text-sm text-gray-600">Khách hàng: Nguyễn Văn A | Sản phẩm: Áo Thun Cổ Tròn x2</p>
+    <!-- Main Content -->
+    <main class="flex-1 p-5 md:p-8 min-w-0">
+        <!-- TAB 1: DUYỆT & HỦY ĐƠN HÀNG -->
+        <section id="tab-orders" class="space-y-4">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Quản lý Đơn hàng</h1>
+                <p class="text-sm text-gray-500">Duyệt đơn hàng để trừ tồn kho & lập hóa đơn; Hủy đơn đã duyệt sẽ hoàn trả số lượng về kho.</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-wrap gap-3">
+                <input type="text" id="orderSearchInput" placeholder="Tìm theo mã đơn, tên khách, SĐT..."
+                    class="flex-1 min-w-[200px] border border-gray-300 p-2 rounded-lg text-sm">
+                <select id="orderStatusFilter" class="border border-gray-300 p-2 rounded-lg text-sm bg-white">
+                    <option value="all">Tất cả trạng thái</option>
+                    <option value="Chờ duyệt">Chờ duyệt</option>
+                    <option value="Đã duyệt">Đã duyệt</option>
+                    <option value="Đã hủy">Đã hủy</option>
+                </select>
+            </div>
+            <div id="orderList" class="grid grid-cols-1 gap-4"></div>
+        </section>
+
+        <!-- TAB 2: HÓA ĐƠN BÁN HÀNG (LỌC THỜI ĐIỂM TÙY CHỌN, IN & LƯU TRỮ) -->
+        <section id="tab-invoices" class="space-y-4 hidden">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Hóa đơn Bán hàng & Lưu trữ</h1>
+                <p class="text-sm text-gray-500">Tra cứu hóa đơn theo khoảng thời gian tùy chọn, xem chi tiết, in hoặc tải file lưu trữ.</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                <div class="md:col-span-3">
+                    <label for="invoiceSearchInput" class="block text-xs font-semibold text-gray-600 mb-1">Tìm kiếm</label>
+                    <input type="text" id="invoiceSearchInput" placeholder="Mã HĐ, Mã Đơn, Khách..." class="w-full border border-gray-300 p-2 rounded-lg text-sm">
                 </div>
-                <div class="space-x-2">
-                    <button class="bg-green-500 text-white px-3 py-1 rounded">Duyệt</button>
-                    <button class="bg-red-500 text-white px-3 py-1 rounded">Hủy</button>
+                <div class="md:col-span-3">
+                    <label for="invoiceFromDate" class="block text-xs font-semibold text-gray-600 mb-1">Từ ngày</label>
+                    <input type="date" id="invoiceFromDate" class="w-full border border-gray-300 p-2 rounded-lg text-sm">
+                </div>
+                <div class="md:col-span-3">
+                    <label for="invoiceToDate" class="block text-xs font-semibold text-gray-600 mb-1">Đến ngày</label>
+                    <input type="date" id="invoiceToDate" class="w-full border border-gray-300 p-2 rounded-lg text-sm">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="invoiceStatusFilter" class="block text-xs font-semibold text-gray-600 mb-1">Trạng thái</label>
+                    <select id="invoiceStatusFilter" class="w-full border border-gray-300 p-2 rounded-lg text-sm bg-white">
+                        <option value="all">Tất cả</option>
+                        <option value="Hợp lệ">Hợp lệ</option>
+                        <option value="Đã hủy">Đã hủy</option>
+                    </select>
+                </div>
+                <div class="md:col-span-1">
+                    <button type="button" onclick="resetInvoiceFilter()" class="w-full bg-gray-100 hover:bg-gray-200 p-2 rounded-lg text-sm font-medium">Xóa lọc</button>
                 </div>
             </div>
-            
-            <div class="bg-white p-4 shadow rounded flex justify-between items-center border-l-4 border-yellow-400">
+            <p id="invoiceFilterSummary" class="text-xs font-medium text-gray-600 px-1"></p>
+            <div class="bg-white shadow-sm rounded-xl border border-gray-100 overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-100 text-xs uppercase text-gray-600">
+                        <tr>
+                            <th class="p-3">Mã HĐ</th>
+                            <th class="p-3">Thời điểm lập</th>
+                            <th class="p-3">Khách hàng</th>
+                            <th class="p-3">Nhân viên</th>
+                            <th class="p-3">Tổng tiền</th>
+                            <th class="p-3">Trạng thái</th>
+                            <th class="p-3">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoiceTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 3: THỐNG KÊ & BÁO CÁO BÁN HÀNG -->
+        <section id="tab-reports" class="space-y-5 hidden">
+            <div class="flex flex-wrap justify-between items-center gap-3">
                 <div>
-                    <h3 class="font-bold">Mã Đơn: DH-002</h3>
-                    <p class="text-sm text-gray-600">Khách hàng: Trần Thị B | Sản phẩm: Quần Jean Ống Suông x1</p>
+                    <h1 class="text-2xl font-bold text-gray-900">Thống kê & Báo cáo Bán hàng</h1>
+                    <p class="text-sm text-gray-500">Tổng hợp doanh thu thực tế, sản phẩm bán chạy và cảnh báo tồn kho</p>
                 </div>
-                <div class="space-x-2">
-                    <button class="bg-green-500 text-white px-3 py-1 rounded">Duyệt</button>
-                    <button class="bg-red-500 text-white px-3 py-1 rounded">Hủy</button>
+                <div class="flex flex-wrap gap-2 items-center">
+                    <input type="date" id="reportFromDate" class="border border-gray-300 p-2 rounded-lg text-sm bg-white">
+                    <span class="text-sm text-gray-500">→</span>
+                    <input type="date" id="reportToDate" class="border border-gray-300 p-2 rounded-lg text-sm bg-white">
+                    <button type="button" onclick="setReportQuickRange('today')" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-medium hover:bg-gray-50">Hôm nay</button>
+                    <button type="button" onclick="setReportQuickRange('month')" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-medium hover:bg-gray-50">Tháng này</button>
+                    <button type="button" onclick="setReportQuickRange('all')" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-medium hover:bg-gray-50">Tất cả</button>
                 </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-xs text-gray-500">Tổng doanh thu (HĐ hợp lệ)</p>
+                    <p id="repRevenue" class="text-2xl font-bold text-red-600 mt-1">0đ</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-xs text-gray-500">Số hóa đơn hợp lệ</p>
+                    <p id="repInvoiceCount" class="text-2xl font-bold text-blue-700 mt-1">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-xs text-gray-500">Tổng sản phẩm đã bán</p>
+                    <p id="repUnitsSold" class="text-2xl font-bold text-green-700 mt-1">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-xs text-gray-500">Số đơn đã hủy</p>
+                    <p id="repCancelledCount" class="text-2xl font-bold text-gray-700 mt-1">0</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
+                    <h3 class="font-bold text-gray-900 mb-3">Sản phẩm bán chạy</h3>
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-gray-100 text-xs text-gray-600 uppercase">
+                            <tr>
+                                <th class="p-2.5">#</th>
+                                <th class="p-2.5">Sản phẩm</th>
+                                <th class="p-2.5 text-center">SL bán</th>
+                                <th class="p-2.5 text-right">Doanh thu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTopProductsBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
+                    <h3 class="font-bold text-gray-900 mb-3">Doanh thu theo ngày</h3>
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-gray-100 text-xs text-gray-600 uppercase">
+                            <tr>
+                                <th class="p-2.5">Ngày</th>
+                                <th class="p-2.5 text-center">Số HĐ</th>
+                                <th class="p-2.5 text-center">SL</th>
+                                <th class="p-2.5 text-right">Doanh thu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportDailyBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
+                <h3 class="font-bold text-gray-900 mb-3">Sản phẩm sắp hết hàng (Tổng tồn ≤ 10)</h3>
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-100 text-xs text-gray-600 uppercase">
+                        <tr>
+                            <th class="p-2.5">Sản phẩm</th>
+                            <th class="p-2.5">Loại</th>
+                            <th class="p-2.5 text-right">Tổng tồn kho</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportLowStockBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 4: QUẢN LÝ SẢN PHẨM (THÊM, XÓA, SỬA) -->
+        <section id="tab-products" class="space-y-4 hidden">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Quản lý Sản phẩm & Tồn kho</h1>
+                    <p class="text-sm text-gray-500">Thêm mới, chỉnh sửa giá/biến thể Size-Màu-Số lượng hoặc xóa sản phẩm</p>
+                </div>
+                <button type="button" onclick="openAddProductModal()"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm">
+                    + Thêm Sản phẩm
+                </button>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                <input type="text" id="staffProductSearch" placeholder="Tìm sản phẩm theo mã, tên hoặc loại..."
+                    class="w-full border border-gray-300 p-2 rounded-lg text-sm">
+            </div>
+            <div class="bg-white shadow-sm rounded-xl border border-gray-100 overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-100 text-xs uppercase text-gray-600">
+                        <tr>
+                            <th class="p-3">Mã SP</th>
+                            <th class="p-3">Sản phẩm</th>
+                            <th class="p-3">Loại</th>
+                            <th class="p-3">Giá bán</th>
+                            <th class="p-3">Chi tiết Size - Màu - Tồn</th>
+                            <th class="p-3 text-center">Tổng tồn</th>
+                            <th class="p-3">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staffProductTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Xem & In Hóa đơn -->
+    <dialog id="invoicePrintModal" class="rounded-xl p-0 max-w-2xl w-[94%] shadow-2xl border border-gray-200">
+        <div class="p-6">
+            <div class="flex justify-between items-center pb-3 border-b border-gray-200 mb-4 no-print">
+                <h3 class="text-lg font-bold">Chi tiết Hóa đơn Bán hàng</h3>
+                <button type="button" onclick="document.getElementById('invoicePrintModal').close()" class="text-gray-400 hover:text-black text-2xl leading-none">&times;</button>
+            </div>
+            <div id="printArea" class="bg-white"></div>
+            <div class="flex justify-end gap-2 pt-5 mt-5 border-t border-gray-200 no-print">
+                <button type="button" onclick="document.getElementById('invoicePrintModal').close()" class="px-4 py-2 rounded-lg text-sm bg-gray-100 hover:bg-gray-200">Đóng</button>
+                <button type="button" onclick="printCurrentInvoice()" class="px-4 py-2 rounded-lg text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold">
+                    In Hóa đơn (PDF / Máy in)
+                </button>
             </div>
         </div>
-    </main>
-    <script src="js/staff.js"></script>
+    </dialog>
+
+    <!-- Modal Thêm / Sửa Sản phẩm -->
+    <dialog id="productModal" class="rounded-xl p-0 max-w-xl w-[92%] shadow-2xl border border-gray-200">
+        <form id="productForm" class="p-6 space-y-4">
+            <div class="flex justify-between items-center pb-3 border-b border-gray-200">
+                <h3 id="productModalTitle" class="text-lg font-bold">Thêm Sản phẩm</h3>
+                <button type="button" onclick="document.getElementById('productModal').close()" class="text-gray-400 hover:text-black text-2xl leading-none">&times;</button>
+            </div>
+            <input type="hidden" id="productEditId">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                    <label for="prodCode" class="block text-xs font-semibold text-gray-700 mb-1">Mã SP (tự sinh nếu trống)</label>
+                    <input type="text" id="prodCode" placeholder="SP05" class="w-full border border-gray-300 p-2 rounded-lg text-sm uppercase">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="prodName" class="block text-xs font-semibold text-gray-700 mb-1">Tên sản phẩm *</label>
+                    <input type="text" id="prodName" required placeholder="Áo Hoodie V-Style" class="w-full border border-gray-300 p-2 rounded-lg text-sm">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                    <label for="prodCategory" class="block text-xs font-semibold text-gray-700 mb-1">Loại sản phẩm *</label>
+                    <input type="text" id="prodCategory" required placeholder="Áo thun / Quần jean..." class="w-full border border-gray-300 p-2 rounded-lg text-sm">
+                </div>
+                <div>
+                    <label for="prodPrice" class="block text-xs font-semibold text-gray-700 mb-1">Giá bán (VNĐ) *</label>
+                    <input type="number" id="prodPrice" min="1000" step="1000" required placeholder="250000" class="w-full border border-gray-300 p-2 rounded-lg text-sm">
+                </div>
+            </div>
+            <div>
+                <label for="prodImg" class="block text-xs font-semibold text-gray-700 mb-1">Link hình ảnh</label>
+                <input type="url" id="prodImg" placeholder="https://..." class="w-full border border-gray-300 p-2 rounded-lg text-sm">
+            </div>
+            <div>
+                <label for="prodDesc" class="block text-xs font-semibold text-gray-700 mb-1">Mô tả sản phẩm</label>
+                <textarea id="prodDesc" rows="2" class="w-full border border-gray-300 p-2 rounded-lg text-sm"></textarea>
+            </div>
+            <div>
+                <div class="flex justify-between items-center mb-1.5">
+                    <span class="text-xs font-semibold text-gray-700">Biến thể (Size - Màu sắc - Số lượng tồn) *</span>
+                    <button type="button" onclick="appendVariantRow('', '', 0)" class="text-xs text-blue-600 hover:underline font-semibold">
+                        + Thêm dòng Size/Màu
+                    </button>
+                </div>
+                <div id="variantRowsContainer" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+            </div>
+            <div>
+                <label class="inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                    <input type="checkbox" id="prodActive" class="w-4 h-4" checked>
+                    <span>Hiển thị bán trên cửa hàng</span>
+                </label>
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                <button type="button" onclick="document.getElementById('productModal').close()" class="px-4 py-2 rounded-lg text-sm bg-gray-100 hover:bg-gray-200">Hủy</button>
+                <button type="submit" class="px-4 py-2 rounded-lg text-sm bg-blue-600 hover:bg-blue-700 text-white font-semibold">Lưu Sản phẩm</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div id="staffToast" class="hidden"></div>
+
+    <script src="Front-end/js/store.js"></script>
+    <script src="Front-end/js/auth.js"></script>
+    <script src="Front-end/js/staff.js"></script>
 </body>
 </html>
