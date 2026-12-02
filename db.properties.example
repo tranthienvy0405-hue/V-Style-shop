@@ -1,0 +1,8 @@
+# Sao chep file nay thanh db.properties (nam trong .gitignore) va dieu chinh neu can
+db.host=127.0.0.1
+db.port=1433
+db.name=VStyleShop
+db.user=vstyle_app
+db.password=VStyle@2026
+db.encrypt=false
+db.trustServerCertificate=true
